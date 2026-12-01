@@ -1,0 +1,94 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   safe_func.c                                        :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: yru <yru@student.42.fr>                    +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/12/01 13:53:06 by yru               #+#    #+#             */
+/*   Updated: 2026/12/01 16:50:20 by yru              ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
+#include "codexion.h"
+
+/*
+module containing wrapper funcs with embedded controls on return
+*/
+
+void *safe_malloc(size_t bytes)
+{
+    void *res;
+    
+    res = malloc(bytes);
+    if (res == NULL)
+        error_exit("Error with malloc");
+    return (res);
+}
+/*
+thread safe
+*/
+static void handle_thread_error(int status, t_opcode op)
+{
+    if (status == 0)
+        return ;
+    if (status == EINVAL && op == CREATE)
+        error_exit("Invalid settings in attr.");
+    else if (status == EINVAL && (op == JOIN || op == DETACH))
+        error_exit("thread is not a joinable thread.");
+    else if (status == EDEADLK)
+        error_exit("A deadlock was detected; or thread specifies the calling thread.");
+    else if (status == EBUSY)
+        error_exit("The mutex is currently locked.");
+    else if (status == EPERM)
+        error_exit("No permission to set the scheduling policy and parameters specified in attr.");
+    else if (status == EAGAIN)
+        error_exit("Insufficient resources to create another thread.");
+    else if (status == ESRCH)
+        error_exit("No thread with the ID thread could be found.");
+}
+
+void    safe_thread_handle(pthread_t *thread, void *(*foo)(void *),
+        void *data, t_opcode op)
+{
+    if (op == CREATE)
+        handle_thread_error(pthread_create(thread, NULL, foo, data), op);
+    else if (op == JOIN)
+        handle_thread_error(pthread_join(*thread, NULL), op);
+    else if (op == DETACH)
+        handle_thread_error(pthread_detach(*thread), op);
+    else
+        error_exit("wrong operation code for thread_handle");
+}
+
+/*
+mutex safe
+*/
+static void handle_mtx_error(int status, t_opcode op)
+{
+    if (status == 0)
+        return ;
+    if (status == EINVAL && (op == LOCK || op == UNLOCK))
+        error_exit("The mutex has not been properly initialized.");
+    else if (status == EDEADLK)
+        error_exit("The mutex is already locked by the calling thread ('error checking' mutexes only).");
+    else if (status == EBUSY)
+        error_exit("The mutex is currently locked.");
+    else if (status == EPERM)
+        error_exit("The calling thread does not own the mutex ('error checking' mutexes only).");
+    }
+
+
+void safe_mutex_handle(t_mtx *mtx, t_opcode op)
+{
+    if (op == LOCK)
+        handle_mtx_error(pthread_mutex_lock(mtx), op);
+    else if (op == UNLOCK)
+        handle_mtx_error(pthread_mutex_unlock(mtx), op);
+    else if (op == INIT)
+        handle_mtx_error(pthread_mutex_init(mtx, NULL), op);
+    else if (op == DESTROY)
+        handle_mtx_error(pthread_mutex_destroy(mtx), op);
+    else
+        error_exit("wrong operation code for mutex handle");
+}
