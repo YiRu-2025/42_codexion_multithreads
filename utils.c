@@ -6,7 +6,7 @@
 /*   By: yru <yru@student.42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 13:53:22 by yru               #+#    #+#             */
-/*   Updated: 2026/12/01 17:09:16 by yru              ###   ########.fr       */
+/*   Updated: 2026/12/03 18:57:30 by yru              ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -29,7 +29,7 @@ long    gettime(t_time_code time_code)
     struct timeval  tv;
 
     if (gettimeofday(&tv, NULL))
-        exit_error("gettimeofday failed");
+        error_exit("gettimeofday failed");
     if (time_code == SEC)
         return (tv.tv_sec + (tv.tv_usec / 1e6));
     else if (time_code == MILISEC)
@@ -64,13 +64,29 @@ void    precise_usleep(long usec, t_table *table)
 
         // to get a spinling threshold
         if (rem > 1e3)
-            usleep(usec / 2);
+            usleep(rem / 2);
         else
         {
             /* spinlock */
             while (gettime(MICROSEC) - start < usec)
                 ;
         }
-        
     }
+}
+
+void    clean(t_table *table)
+{
+    t_coder *coder;
+    int     i;
+
+    i = 0;
+    while (i++ < table->coder_nbr)
+    {
+        coder = table->coders + i;
+        safe_mutex_handle(&coder->coder_mtx, DESTROY);
+    }
+    safe_mutex_handle(&table->state_mutex, DESTROY);
+    safe_mutex_handle(&table->log_mutex, DESTROY);
+    free(table->dongles);
+    free(table->coders);
 }

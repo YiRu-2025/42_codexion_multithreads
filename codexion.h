@@ -6,7 +6,7 @@
 /*   By: yru <yru@student.42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 16:05:20 by yru               #+#    #+#             */
-/*   Updated: 2026/12/01 17:41:47 by yru              ###   ########.fr       */
+/*   Updated: 2026/12/03 18:50:13 by yru              ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,6 +18,7 @@
                      // thread: create join detach
 #include <sys/time.h> // gettimeofday
 #include <limits.h> // INT_MAX
+#include <string.h> // strcmp
 #include <errno.h>
 
 # define DEBUG_MODE 0
@@ -82,14 +83,15 @@ typedef struct s_dongle
 */
 typedef struct s_coder
 {
-    int     id;
-    long    compile_cnt;
-    bool    full;
-    long    last_compile_time; // time passed from last compile
-    t_dongle *left_dongle;
-    t_dongle *right_dongle;
-    pthread_t thread_id; // a coder is a thread
-    t_table   *table;
+    int         id;
+    long        compile_cnt;
+    bool        full;
+    long        last_compile_time; // time passed from last compile
+    t_dongle    *left_dongle;
+    t_dongle    *right_dongle;
+    pthread_t   thread_id; // a coder is a thread
+    t_table     *table;
+    t_mtx       coder_mtx; // used by monitor for races
 }   t_coder;
 
 /*
@@ -134,6 +136,7 @@ typedef struct s_table
     t_scheduler scheduler;
     pthread_t   monitor_thread;
     bool        all_threads_ready;
+    long        threads_running_nbr;
     t_mtx       state_mutex;
     t_mtx       log_mutex; // avoid race while reading from table
 }   t_table;
@@ -144,6 +147,7 @@ typedef struct s_table
 void    error_exit(const char *msg);
 long    gettime(t_time_code time_code);
 void    precise_usleep(long usec, t_table *table);
+void    clean(t_table *table);
 
 // parsing
 void    parse_input(t_table *table, char **av);
@@ -165,7 +169,14 @@ bool    simulation_finished(t_table *table);
 
 // synchro utils
 void    wait_all_threads(t_table *table);
+bool    all_threads_running(t_mtx *mtx, long *threads, long coder_nbr);
+void    increase_long(t_mtx *mtx, long *val);
 
 // write status
-void    write_status(t_coder_status status, t_coder *coder, bool debug)
-;
+void    write_status(t_coder_status status, t_coder *coder, bool debug);
+
+// simulation
+void	simulation_start(t_table *table);
+
+// monitor
+void    *monitor_func(void *data);

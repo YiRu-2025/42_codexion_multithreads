@@ -6,7 +6,7 @@
 /*   By: yru <yru@student.42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 13:51:41 by yru               #+#    #+#             */
-/*   Updated: 2026/12/01 13:51:53 by yru              ###   ########.fr       */
+/*   Updated: 2026/12/03 19:08:57 by yru              ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -33,7 +33,7 @@ static const char  *valid_input(const char *str){
 
     len = 0;
     // skip the whitespaces
-    while (!is_space(*str))
+    while (is_space(*str))
         ++str;
     if (*str == '+')
         ++str;
