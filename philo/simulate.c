@@ -6,7 +6,7 @@
 /*   By: yru <yru@student.42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 15:36:31 by yru               #+#    #+#             */
-/*   Updated: 2026/12/04 15:29:14 by yru              ###   ########.fr       */
+/*   Updated: 2026/12/04 16:47:03 by yru              ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -55,12 +55,30 @@ static void	compiling(t_coder *coder)
 {
 	// 1)
 	safe_mutex_handle(&coder->left_dongle->dongle_mtx, LOCK);
+
+	if (simulation_finished(coder->table))
+	{
+		safe_mutex_handle(&coder->left_dongle->dongle_mtx, UNLOCK);
+		return ;
+	}
 	write_status(TAKE_LEFT_DONGLE, coder, DEBUG_MODE);
+
 	safe_mutex_handle(&coder->right_dongle->dongle_mtx, LOCK);
+	if (simulation_finished(coder->table))
+	{
+		safe_mutex_handle(&coder->right_dongle->dongle_mtx, UNLOCK);
+		return ;
+	}
 	write_status(TAKE_RIGHT_DONGLE, coder, DEBUG_MODE);
 	
 	// 2)
 	set_long(&coder->coder_mtx, &coder->last_compile_time, gettime(MILISEC));
+	
+	write_status(COMPILING, coder, DEBUG_MODE);
+	precise_usleep(coder->table->time_to_compile, coder->table);
+	if (coder->table->nbr_compile_required > 0
+		&& coder->table->nbr_compile_required == coder->compile_cnt)
+		set_bool(&coder->coder_mtx, &coder->full, true);
 	
 	safe_mutex_handle(&coder->coder_mtx, LOCK);
 	coder->compile_cnt++;
@@ -68,12 +86,6 @@ static void	compiling(t_coder *coder)
 		&& coder->compile_cnt >= coder->table->nbr_compile_required)
 		coder->full = true;
 	safe_mutex_handle(&coder->coder_mtx, UNLOCK);
-	
-	write_status(COMPILING, coder, DEBUG_MODE);
-	precise_usleep(coder->table->time_to_compile, coder->table);
-	if (coder->table->nbr_compile_required > 0
-		&& coder->table->nbr_compile_required == coder->compile_cnt)
-		set_bool(&coder->coder_mtx, &coder->full, true);
 	
 	// 3)
 	safe_mutex_handle(&coder->left_dongle->dongle_mtx, UNLOCK);

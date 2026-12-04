@@ -6,7 +6,7 @@
 /*   By: yru <yru@student.42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 16:05:20 by yru               #+#    #+#             */
-/*   Updated: 2026/12/04 15:21:52 by yru              ###   ########.fr       */
+/*   Updated: 2026/12/04 18:34:30 by yru              ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,7 +21,7 @@
 #include <string.h> // strcmp
 #include <errno.h>
 
-# define DEBUG_MODE 0
+# define DEBUG_MODE 1
 /*
 coder states
 */
@@ -36,7 +36,7 @@ typedef enum e_status
 }   t_coder_status;
     
 /*
-opcode for mutex | thread funcs
+opration code for mutex | thread funcs
 */
 typedef enum e_opcode
 {
@@ -47,6 +47,10 @@ typedef enum e_opcode
     CREATE,
     JOIN,
     DETACH,
+    SIGNAL,
+    BROADCAST,
+    WAIT,
+    TIMEWAIT,
 }   t_opcode;
 
 typedef enum e_time_code
@@ -60,6 +64,7 @@ typedef enum e_time_code
 * code more readable
 */
 typedef pthread_mutex_t t_mtx;
+typedef pthread_cond_t  t_cond;
 
 /*
 * IOU for compile
@@ -70,10 +75,13 @@ typedef struct s_table t_table;
 */
 typedef struct s_dongle
 {
-    t_mtx   dongle_mtx;
-    int     dongle_id;
+    int     id;
+    
     bool    in_use;
-    long    able_from;  // the able time to be used after cooldown
+    int     owner_id;
+    
+    long    available_at;  // the able time to be used after cooldown
+    t_mtx   dongle_mtx;
 }   t_dongle;
 
 /*
@@ -84,12 +92,20 @@ typedef struct s_dongle
 typedef struct s_coder
 {
     int         id;
-    long        compile_cnt;
-    bool        full;
-    long        last_compile_time; // time passed from last compile
+    pthread_t   thread_id; // a coder is a thread
+    
     t_dongle    *left_dongle;
     t_dongle    *right_dongle;
-    pthread_t   thread_id; // a coder is a thread
+    
+    long        compile_cnt;
+    long        last_compile_start; // time passed from last compile
+    long        ddl; // keyvalue of edf sorting
+    long        rqst_seq; // the sequence number when request enters into system
+    
+    bool        full;
+    bool        waiting;
+    bool        compiling;
+    
     t_table     *table;
     t_mtx       coder_mtx; // used by monitor for races
 }   t_coder;
@@ -97,6 +113,14 @@ typedef struct s_coder
 /*
 * scheduler
 */
+typedef struct s_heap
+{
+    t_coder **array;
+    int      size;
+    int      capacity;
+
+}   t_heap;
+
 typedef enum e_type
 {
     FIFO,
@@ -113,7 +137,7 @@ typedef struct s_scheduler
 
 /*
 * TABLE
-* ./codexion 5 20 10 3 3 6 2 edf
+* ./codexion 5 700 100 300 200 6 100 edf
 the last one is strategy for schedulor, can only be edf or fifo
 */
 typedef struct s_table
@@ -126,8 +150,9 @@ typedef struct s_table
     long    nbr_compile_required;
     long    dongle_cooldown;
     
-    long    start_simulation;
+    long    start_time;
     bool    end_simulation;
+    bool    all_coders_full;
 
     t_dongle    *dongles; // array dongles
     t_coder     *coders; // array coders
@@ -135,54 +160,36 @@ typedef struct s_table
     // Scheduler and synchronization fields
     t_scheduler scheduler;
     t_type      strategy;
-    pthread_t   monitor_thread;
-
-    bool        all_threads_ready;
-    long        threads_running_nbr;
+    pthread_t   monitor;
 
     t_mtx       state_mutex;
     t_mtx       log_mutex; // avoid race while reading from table
 
-    pthread_cond_t  start_cond;  // notify all coders start
-    pthread_cond_t  ready_cond;  // nofity monitor after all coders ready
-    pthread_cond_t  state_cond;  // wake up waiting threads after simulation ends
+    t_cond  start_cond;  // notify all coders start
+    t_cond  ready_cond;  // nofity monitor after all coders ready
+    t_cond  state_cond;  // wake up waiting threads after simulation ends or state change
+    t_cond  scheduler_cond; // notify scheduler for new request or resource state change  
 }   t_table;
 
 // *** PROTOTYES ***
 
 // utils
 void    error_exit(const char *msg);
-long    gettime(t_time_code time_code);
-void    precise_usleep(long usec, t_table *table);
-void    clean(t_table *table);
 
-// parsing
-void    parse_input(t_table *table, char **av);
-
-// initializing
-void	data_init(t_table *table);
-
-// safe funcs
-void    *safe_malloc(size_t bytes);
+// safe func for thread, mutex, cond
+void    safe_cond_handle(t_cond *cond, t_opcode op, t_mtx * mtx, long abstime);
 void    safe_mutex_handle(t_mtx *mtx, t_opcode op);
-void    safe_thread_handle(pthread_t *thread, void *(*foo)(void *), void *data, t_opcode op);
+void    safe_thread_handle(pthread_t *thread, void *(*foo)(void *),
+                           void *data, t_opcode op);
+// parsing
+void parse_input(t_table *table, char **av);
 
-// setter and getters, very useful to write dry code
-void    set_bool(t_mtx *mtx, bool *dest, bool val);
-bool    get_bool(t_mtx *mtx, bool *val);
-void    set_long(t_mtx *mtx, long *dest, long val);
-long    get_long(t_mtx *mtx, long *val);
-bool    simulation_finished(t_table *table);
+// initialization
 
-// synchro utils
-void    wait_all_threads(t_table *table);
-
-// write status
-void    write_status(t_coder_status status, t_coder *coder, bool debug);
-
-// simulation
-void	simulation_start(t_table *table);
-
-
-// monitor
-void    *monitor_func(void *data);
+// heap
+void    heap_init(t_heap *heap, int capacity);
+void    heap_push(t_heap *heap, t_coder *coder);
+t_coder *heap_pop(t_heap *heap);
+t_coder *heap_peek(t_heap *heap);
+void    heap_remove(t_heap *heap, t_coder *coder);
+void    heap_destroy(t_heap *heap);

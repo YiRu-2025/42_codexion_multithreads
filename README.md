@@ -13,6 +13,21 @@
 - no state change btw coders
 - avoid burnout
 
+文件	负责什么
+parsing.c	参数合法性、时间单位转换
+init.c	分配和初始化对象
+simulation.c	创建线程、启动屏障、join
+coder_routine.c	coder 工作状态机
+scheduler.c	请求、仲裁、授予资源
+heap.c	heap 的基本操作
+fifo.c	FIFO 比较规则
+edf.c	EDF 比较规则
+dongle.c	dongle 的占用和释放
+cooldown.c	冷却时间管理
+monitoring.c	burnout 检查
+write.c	日志序列化
+clean.c	资源释放
+
 # Description
 1. no global variables allowed, so need to define a structure to store the arguments. -> read, check, parse input arguments -> parse_arg.py
 2. coder's action and state change -> three activities repeatively running, need a monitor to detect the state and check the time limit

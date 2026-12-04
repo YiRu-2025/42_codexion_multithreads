@@ -6,7 +6,7 @@
 /*   By: yru <yru@student.42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 13:53:06 by yru               #+#    #+#             */
-/*   Updated: 2026/12/01 16:50:20 by yru              ###   ########.fr       */
+/*   Updated: 2026/12/04 18:18:04 by yru              ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -91,4 +91,32 @@ void safe_mutex_handle(t_mtx *mtx, t_opcode op)
         handle_mtx_error(pthread_mutex_destroy(mtx), op);
     else
         error_exit("wrong operation code for mutex handle");
+}
+
+static void handle_cond_error(int status, t_opcode op)
+{
+    if (status == 0)
+        return ;
+    else if (status == ETIMEDOUT && op == TIMEWAIT)
+        error_exit("The condition variable was not signaled until the timeout specified by abstime.");
+    else if (status == EBUSY && op == DESTROY)
+        error_exit("Some threads are currently waiting on cond.");
+    else if (status != 0)
+        error_exit("Condition variable error");
+}
+
+void    safe_cond_handle(t_cond *cond, t_opcode op, t_mtx * mtx, long abstime)
+{
+    if (op == INIT)
+        handle_cond_error(pthread_cond_init(cond, NULL), op);
+    else if (op == BROADCAST)
+        handle_cond_error(pthread_cond_broadcast(cond), op);
+    else if (op == SIGNAL)
+        handle_cond_error(pthread_cond_signal(cond), op);
+    else if (op == WAIT)
+        handle_cond_error(pthread_cond_wait(cond, mtx), op);
+    else if (op == TIMEWAIT)
+        handle_cond_error(pthread_cond_timedwait(cond, mtx, abstime), op);
+    else
+        error_exit("wrong operation code for condtion variable handle");
 }

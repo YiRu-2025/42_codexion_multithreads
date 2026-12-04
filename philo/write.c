@@ -6,7 +6,7 @@
 /*   By: yru <yru@student.42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 17:12:37 by yru               #+#    #+#             */
-/*   Updated: 2026/12/04 15:30:30 by yru              ###   ########.fr       */
+/*   Updated: 2026/12/04 16:12:10 by yru              ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,35 +20,35 @@ static void    print_status(
 {
     if (debug)
     {
-        if (status == TAKE_LEFT_DONGLE && !simulation_finished(coder->table))
+        if (status == TAKE_LEFT_DONGLE)
             printf("%-6ld""%d has taken the left dongle: %d\n", elapsed, coder->id, coder->left_dongle->dongle_id);
-        else if (status == TAKE_RIGHT_DONGLE && !simulation_finished(coder->table))
+        else if (status == TAKE_RIGHT_DONGLE)
             printf("%-6ld""%d has taken the right dongle: %d\n", elapsed, coder->id, coder->right_dongle->dongle_id);
-        else if (status == COMPILING && !simulation_finished(coder->table))
+        else if (status == COMPILING)
         {
             safe_mutex_handle(&coder->coder_mtx, LOCK);
             printf("%-6ld""%d is compiling. finished %d times\n", elapsed, coder->id, coder->compile_cnt);
             safe_mutex_handle(&coder->coder_mtx, UNLOCK);
         }
-        else if (status == DEBUGGING && !simulation_finished(coder->table))
+        else if (status == DEBUGGING)
             printf("%-6ld""%d is debugging\n", elapsed, coder->id);
-        else if (status == REFACTORING && !simulation_finished(coder->table))
+        else if (status == REFACTORING)
             printf("%-6ld""%d is refactoring\n", elapsed, coder->id);
-        else if (status == BURNOUT && !simulation_finished(coder->table))
+        else if (status == BURNOUT)
             printf("%-6ld""%d burned out\n", elapsed, coder->id);
     }
     else
     {
         if ((status == TAKE_LEFT_DONGLE || status == TAKE_RIGHT_DONGLE) 
-            && !simulation_finished(coder->table))
+           )
             printf("%-6ld""%d has taken a dongle\n", elapsed, coder->id);
-        else if (status == COMPILING && !simulation_finished(coder->table))
+        else if (status == COMPILING)
             printf("%-6ld""%d is compiling\n", elapsed, coder->id);
-        else if (status == DEBUGGING && !simulation_finished(coder->table))
+        else if (status == DEBUGGING)
             printf("%-6ld""%d is debugging\n", elapsed, coder->id);
-        else if (status == REFACTORING && !simulation_finished(coder->table))
+        else if (status == REFACTORING)
             printf("%-6ld""%d is refactoring\n", elapsed, coder->id);
-        else if (status == BURNOUT && !simulation_finished(coder->table))
+        else if (status == BURNOUT)
             printf("%-6ld""%d burned out\n", elapsed, coder->id);
     }
 }
