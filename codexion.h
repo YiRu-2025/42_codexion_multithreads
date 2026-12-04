@@ -6,7 +6,7 @@
 /*   By: yru <yru@student.42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 16:05:20 by yru               #+#    #+#             */
-/*   Updated: 2026/12/03 18:50:13 by yru              ###   ########.fr       */
+/*   Updated: 2026/12/04 15:21:52 by yru              ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -105,6 +105,7 @@ typedef enum e_type
 
 typedef struct s_scheduler
 {
+    // t_type  strategy;
     t_mtx   mutex;
     t_coder **queue; // store the waiting coder's address
     int     queue_size;
@@ -124,7 +125,6 @@ typedef struct s_table
     long    time_to_refactor;
     long    nbr_compile_required;
     long    dongle_cooldown;
-    t_type  scheduler_type;
     
     long    start_simulation;
     bool    end_simulation;
@@ -134,11 +134,18 @@ typedef struct s_table
 
     // Scheduler and synchronization fields
     t_scheduler scheduler;
+    t_type      strategy;
     pthread_t   monitor_thread;
+
     bool        all_threads_ready;
     long        threads_running_nbr;
+
     t_mtx       state_mutex;
     t_mtx       log_mutex; // avoid race while reading from table
+
+    pthread_cond_t  start_cond;  // notify all coders start
+    pthread_cond_t  ready_cond;  // nofity monitor after all coders ready
+    pthread_cond_t  state_cond;  // wake up waiting threads after simulation ends
 }   t_table;
 
 // *** PROTOTYES ***
@@ -169,14 +176,13 @@ bool    simulation_finished(t_table *table);
 
 // synchro utils
 void    wait_all_threads(t_table *table);
-bool    all_threads_running(t_mtx *mtx, long *threads, long coder_nbr);
-void    increase_long(t_mtx *mtx, long *val);
 
 // write status
 void    write_status(t_coder_status status, t_coder *coder, bool debug);
 
 // simulation
 void	simulation_start(t_table *table);
+
 
 // monitor
 void    *monitor_func(void *data);

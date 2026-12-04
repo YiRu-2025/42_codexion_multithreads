@@ -6,46 +6,37 @@
 /*   By: yru <yru@student.42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 17:12:37 by yru               #+#    #+#             */
-/*   Updated: 2026/12/03 19:15:38 by yru              ###   ########.fr       */
+/*   Updated: 2026/12/04 15:30:30 by yru              ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
 
-static void    write_status_debug(t_coder_status status, t_coder *coder, long elapsed)
+static void    print_status(
+    t_coder_status status,
+    t_coder *coder,
+    long elapsed,
+    bool debug)
 {
-    
-    if (status == TAKE_LEFT_DONGLE && !simulation_finished(coder->table))
-        printf("%-6ld""%d has taken the left dongle: %d\n", elapsed, coder->id, coder->left_dongle->dongle_id);
-    else if (status == TAKE_RIGHT_DONGLE && !simulation_finished(coder->table))
-        printf("%-6ld""%d has taken the right dongle: %d\n", elapsed, coder->id, coder->right_dongle->dongle_id);
-    else if (status == COMPILING && !simulation_finished(coder->table))
-        printf("%-6ld""%d is compiling. finished %d times\n", elapsed, coder->id, coder->compile_cnt);
-    else if (status == DEBUGGING && !simulation_finished(coder->table))
-        printf("%-6ld""%d is debugging\n", elapsed, coder->id);
-    else if (status == REFACTORING && !simulation_finished(coder->table))
-        printf("%-6ld""%d is refactoring\n", elapsed, coder->id);
-    
-    else if (status == BURNOUT && !simulation_finished(coder->table))
-        printf("%-6ld""%d burned out\n", elapsed, coder->id);
-}
-
-/*
-* [time_ms] [coder_id] [action]
-* BE CAREFUL: thread safe
-*/
-
-void    write_status(t_coder_status status, t_coder *coder, bool debug)
-{
-    long    elapsed;
-
-    elapsed = gettime(MILISEC) - coder->table->start_simulation;
-    if (coder->full)
-        return ;
-        
-    safe_mutex_handle(&coder->table->state_mutex, LOCK);
     if (debug)
-        write_status_debug(status, coder, elapsed);
+    {
+        if (status == TAKE_LEFT_DONGLE && !simulation_finished(coder->table))
+            printf("%-6ld""%d has taken the left dongle: %d\n", elapsed, coder->id, coder->left_dongle->dongle_id);
+        else if (status == TAKE_RIGHT_DONGLE && !simulation_finished(coder->table))
+            printf("%-6ld""%d has taken the right dongle: %d\n", elapsed, coder->id, coder->right_dongle->dongle_id);
+        else if (status == COMPILING && !simulation_finished(coder->table))
+        {
+            safe_mutex_handle(&coder->coder_mtx, LOCK);
+            printf("%-6ld""%d is compiling. finished %d times\n", elapsed, coder->id, coder->compile_cnt);
+            safe_mutex_handle(&coder->coder_mtx, UNLOCK);
+        }
+        else if (status == DEBUGGING && !simulation_finished(coder->table))
+            printf("%-6ld""%d is debugging\n", elapsed, coder->id);
+        else if (status == REFACTORING && !simulation_finished(coder->table))
+            printf("%-6ld""%d is refactoring\n", elapsed, coder->id);
+        else if (status == BURNOUT && !simulation_finished(coder->table))
+            printf("%-6ld""%d burned out\n", elapsed, coder->id);
+    }
     else
     {
         if ((status == TAKE_LEFT_DONGLE || status == TAKE_RIGHT_DONGLE) 
@@ -57,10 +48,43 @@ void    write_status(t_coder_status status, t_coder *coder, bool debug)
             printf("%-6ld""%d is debugging\n", elapsed, coder->id);
         else if (status == REFACTORING && !simulation_finished(coder->table))
             printf("%-6ld""%d is refactoring\n", elapsed, coder->id);
-        
         else if (status == BURNOUT && !simulation_finished(coder->table))
             printf("%-6ld""%d burned out\n", elapsed, coder->id);
     }
+}
 
-    safe_mutex_handle(&coder->table->state_mutex, UNLOCK);
+void    write_status(t_coder_status status, t_coder *coder, bool debug)
+{
+    t_table *table;
+    long    elapsed;
+    bool    should_print;
+
+    table = coder->table;
+    should_print = false;
+    elapsed = gettime(MILISEC) - table->start_simulation;
+
+    safe_mutex_handle(&table->state_mutex, LOCK);
+
+    if (status == BURNOUT)
+    {
+        if (!table->end_simulation)
+        {
+            table->end_simulation = true;
+            should_print = true;
+        }
+    }
+    else if (!table->end_simulation)
+        should_print = true;
+
+    if (should_print)
+    {
+        safe_mutex_handle(&table->log_mutex, LOCK);
+        print_status(status, coder, elapsed, debug);
+        safe_mutex_handle(&table->log_mutex, UNLOCK);
+    }
+
+    if (status == BURNOUT)
+        pthread_cond_broadcast(&table->state_cond);
+
+    safe_mutex_handle(&table->state_mutex, UNLOCK);
 }

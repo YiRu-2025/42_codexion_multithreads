@@ -6,7 +6,7 @@
 /*   By: yru <yru@student.42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 13:51:41 by yru               #+#    #+#             */
-/*   Updated: 2026/12/03 19:08:57 by yru              ###   ########.fr       */
+/*   Updated: 2026/12/04 15:55:09 by yru              ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -27,37 +27,59 @@ static inline bool is_space(char c){
 return to ptr
     why? the valid position of digit
 */
-static const char  *valid_input(const char *str){
+static const char *valid_input(const char *str)
+{
     int         len;
     const char  *nbr;
 
     len = 0;
-    // skip the whitespaces
+
     while (is_space(*str))
-        ++str;
+        str++;
+
     if (*str == '+')
-        ++str;
+        str++;
     else if (*str == '-')
         error_exit("Should be positive value only");
+
     if (!is_digit(*str))
         error_exit("The input is not a correct digit");
+
     nbr = str;
-    while (is_digit(*str++))
-        ++len;
+
+    while (is_digit(*str))
+    {
+        len++;
+        str++;
+    }
+
     if (len > 10)
         error_exit("The value over INT_MAX limit");
-    return nbr;
+
+    while (is_space(*str))
+        str++;
+
+    if (*str != '\0')
+        error_exit("Invalid input");
+
+    return (nbr);
 }
 
-static long ft_atol(const char *str){
+static long ft_atol(const char *str)
+{
     long num;
 
     num = 0;
     str = valid_input(str);
+
     while (is_digit(*str))
-        num = (num * 10) + (*str++ - 48);
-    if (num > INT_MAX)
-        error_exit("The value over INT_MAX limit");
+    {
+        if (num > (INT_MAX - (*str - '0')) / 10)
+            error_exit("The value over INT_MAX limit");
+
+        num = num * 10 + (*str - '0');
+        str++;
+    }
     return (num);
 }
 
@@ -81,13 +103,12 @@ void parse_input(t_table *table, char **av){
     if (table->time_to_burnout < 6e4
         || table->time_to_compile < 6e4
         || table->time_to_debug < 6e4
-        || table->time_to_refactor < 6e4
-        || table->dongle_cooldown < 6e4)
+        || table->time_to_refactor < 6e4)
         error_exit("Use timestamps major than 60 ms");
-    if (strcmp(av[8], "fifo"))
-        table->scheduler_type = FIFO;
-    else if (strcmp(av[8], "edf"))
-        table->scheduler_type = EDF;
+    if (strcmp(av[8], "fifo") == 0)
+        table->strategy = FIFO;
+    else if (strcmp(av[8], "edf") == 0)
+        table->strategy = EDF;
     else
         error_exit("Invalid schedule strategy");
 }
