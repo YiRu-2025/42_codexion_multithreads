@@ -6,33 +6,36 @@
 /*   By: yru <yru@student.42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 16:05:20 by yru               #+#    #+#             */
-/*   Updated: 2026/12/05 13:49:27 by yru              ###   ########.fr       */
+/*   Updated: 2026/12/05 17:00:41 by yru              ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include <stdio.h> // printf
-#include <stdlib.h> // malloc, free
-#include <unistd.h> // write, usleep
-#include <stdbool.h>
-#include <pthread.h> // mutex: init destroy lock unlock
+#ifndef CODEXION_H
+# define CODEXION_H
+# include <stdio.h> // printf
+# include <stdlib.h> // malloc, free
+# include <unistd.h> // write, usleep
+# include <stdbool.h>
+# include <pthread.h> // mutex: init destroy lock unlock
                      // thread: create join detach
-#include <sys/time.h> // gettimeofday
-#include <limits.h> // INT_MAX
-#include <string.h> // strcmp
-#include <errno.h>
+# include <time.h> // clock_gettime()
+# include <stdint.h> // struct timespec
+# include <limits.h> // INT_MAX
+# include <string.h> // strcmp
+# include <errno.h>
 
 # define DEBUG_MODE 1
 /*
 coder states
 */
-typedef enum e_status
+typedef enum e_coder_status
 {
+    WAITING,
     COMPILING,
     DEBUGGING,
     REFACTORING,
-    TAKE_LEFT_DONGLE,
-    TAKE_RIGHT_DONGLE,
-    BURNOUT,
+    FINISHED,
+    BURNED_OUT
 }   t_coder_status;
     
 /*
@@ -76,12 +79,9 @@ typedef struct s_table t_table;
 typedef struct s_dongle
 {
     int     id;
-    
     bool    in_use;
     int     owner_id;
-    
     long    available_at;  // the able time to be used after cooldown
-    t_mtx   dongle_mtx;
 }   t_dongle;
 
 /*
@@ -129,10 +129,10 @@ typedef enum e_type
 
 typedef struct s_scheduler
 {
-    // t_type  strategy;
-    t_mtx       mutex;
-    t_coder     **queue; // store the waiting coder's address
-    int         queue_size;
+    t_mtx   mutex;
+    t_heap  hp;
+    // FIFO: compare rqst_seq. EDF: compare ddl, if same then rqst_seq
+    long    nxt_rqst_seq;
 }   t_scheduler;
 
 /*
@@ -195,3 +195,5 @@ void	data_init(t_table *table);
 // t_coder *heap_peek(t_heap *heap);
 // void    heap_remove(t_heap *heap, t_coder *coder);
 // void    heap_destroy(t_heap *heap);
+
+#endif

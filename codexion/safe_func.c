@@ -6,7 +6,7 @@
 /*   By: yru <yru@student.42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 13:53:06 by yru               #+#    #+#             */
-/*   Updated: 2026/12/05 13:58:58 by yru              ###   ########.fr       */
+/*   Updated: 2026/12/05 16:59:41 by yru              ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,6 +20,8 @@ void *safe_malloc(size_t bytes)
 {
     void *res;
     
+    if (bytes > SIZE_MAX)
+        error_exit("over available memory");
     res = malloc(bytes);
     if (res == NULL)
         error_exit("Error with malloc");
@@ -46,6 +48,7 @@ static void handle_thread_error(int status, t_opcode op)
         error_exit("Insufficient resources to create another thread.");
     else if (status == ESRCH)
         error_exit("No thread with the ID thread could be found.");
+    error_exit("unknown error number in thread");
 }
 
 void    safe_thread_handle(pthread_t *thread, void *(*foo)(void *),
@@ -76,7 +79,8 @@ static void handle_mtx_error(int status, t_opcode op)
         error_exit("The mutex is currently locked.");
     else if (status == EPERM)
         error_exit("The calling thread does not own the mutex ('error checking' mutexes only).");
-    }
+    error_exit("unknown error in mutex");
+}
 
 
 void safe_mutex_handle(t_mtx *mtx, t_opcode op)
@@ -101,8 +105,7 @@ static void handle_cond_error(int status, t_opcode op)
         error_exit("The condition variable was not signaled until the timeout specified by abstime.");
     else if (status == EBUSY && op == DESTROY)
         error_exit("Some threads are currently waiting on cond.");
-    else if (status != 0)
-        error_exit("Condition variable error");
+    error_exit("unknown condition variable error");
 }
 
 void    safe_cond_handle(t_cond *cond, t_opcode op, t_mtx * mtx, long time_break)

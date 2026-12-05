@@ -6,7 +6,7 @@
 /*   By: yru <yru@student.42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/04 17:41:01 by yru               #+#    #+#             */
-/*   Updated: 2026/12/04 18:25:09 by yru              ###   ########.fr       */
+/*   Updated: 2026/12/05 17:00:49 by yru              ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,12 +23,16 @@ static void	coder_init(t_table *table)
 		coder = table->coders + i;
 		coder->id = i + 1; // start from 1
 	
+		coder[i].left_dongle = &table->dongles[i];
+		coder[i].right_dongle = &table->dongles[(i + 1) % table->coder_nbr];
         coder->full = false;
         coder->waiting = true;
         coder->compiling = false;
     
 		coder->compile_cnt = 0;
-    
+		coder->last_compile_start = 0;
+		coder->ddl = 0;
+		coder->rqst_seq = 0;
 		coder->table = table;
 		safe_mutex_handle(&coder->coder_mtx, INIT);
 		i++;
@@ -57,9 +61,9 @@ void	data_init(t_table *table)
 	i = 0;
 	while (i < table->coder_nbr)
 	{
-		safe_mutex_handle(&table->dongles[i].dongle_mtx, INIT);
 		table->dongles[i].id = i;
 		table->dongles[i].in_use = false;
+		table->dongles[i].owner_id = -1;
 		table->dongles[i].available_at = 0;
 		i++;
 	}

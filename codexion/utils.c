@@ -6,7 +6,7 @@
 /*   By: yru <yru@student.42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/04 17:32:36 by yru               #+#    #+#             */
-/*   Updated: 2026/12/04 17:32:37 by yru              ###   ########.fr       */
+/*   Updated: 2026/12/05 16:59:48 by yru              ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,6 +15,6 @@
 
 void    error_exit(const char *msg)
 {
-    printf("%s\n", msg);
+    fprintf(stderr, "%s\n", msg);
     exit(EXIT_FAILURE);
 }

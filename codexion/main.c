@@ -6,7 +6,7 @@
 /*   By: yru <yru@student.42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/04 17:31:33 by yru               #+#    #+#             */
-/*   Updated: 2026/12/05 14:04:19 by yru              ###   ########.fr       */
+/*   Updated: 2026/12/05 16:39:01 by yru              ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,7 +18,7 @@
 * ./a.out    5         700          100          100        300           6               100      edf
 */
 
-void main(int ac, char** av){
+int main(int ac, char** av){
     t_table table;
 
     if (ac == 9){
@@ -33,6 +33,7 @@ void main(int ac, char** av){
 
         // // 4) no leaks -> coders all finished | 1 coder burnout
         // clean(&table);
+        return (0);
     }
     else
         error_exit("wrong number of inputs");
