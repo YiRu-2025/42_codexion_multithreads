@@ -6,7 +6,7 @@
 /*   By: yru <yru@student.42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 13:53:06 by yru               #+#    #+#             */
-/*   Updated: 2026/12/04 18:18:04 by yru              ###   ########.fr       */
+/*   Updated: 2026/12/05 13:58:58 by yru              ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -105,8 +105,10 @@ static void handle_cond_error(int status, t_opcode op)
         error_exit("Condition variable error");
 }
 
-void    safe_cond_handle(t_cond *cond, t_opcode op, t_mtx * mtx, long abstime)
+void    safe_cond_handle(t_cond *cond, t_opcode op, t_mtx * mtx, long time_break)
 {
+    struct timespec abstime;
+
     if (op == INIT)
         handle_cond_error(pthread_cond_init(cond, NULL), op);
     else if (op == BROADCAST)
@@ -116,7 +118,11 @@ void    safe_cond_handle(t_cond *cond, t_opcode op, t_mtx * mtx, long abstime)
     else if (op == WAIT)
         handle_cond_error(pthread_cond_wait(cond, mtx), op);
     else if (op == TIMEWAIT)
-        handle_cond_error(pthread_cond_timedwait(cond, mtx, abstime), op);
+    {
+        clock_gettime(CLOCK_REALTIME, &abstime);
+        abstime.tv_sec += time_break;
+        handle_cond_error(pthread_cond_timedwait(cond, mtx, &abstime), op);
+    }
     else
         error_exit("wrong operation code for condtion variable handle");
 }

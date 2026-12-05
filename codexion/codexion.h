@@ -6,7 +6,7 @@
 /*   By: yru <yru@student.42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 16:05:20 by yru               #+#    #+#             */
-/*   Updated: 2026/12/04 18:34:30 by yru              ###   ########.fr       */
+/*   Updated: 2026/12/05 13:49:27 by yru              ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -115,7 +115,7 @@ typedef struct s_coder
 */
 typedef struct s_heap
 {
-    t_coder **array;
+    t_coder  **array;
     int      size;
     int      capacity;
 
@@ -130,9 +130,9 @@ typedef enum e_type
 typedef struct s_scheduler
 {
     // t_type  strategy;
-    t_mtx   mutex;
-    t_coder **queue; // store the waiting coder's address
-    int     queue_size;
+    t_mtx       mutex;
+    t_coder     **queue; // store the waiting coder's address
+    int         queue_size;
 }   t_scheduler;
 
 /*
@@ -176,20 +176,22 @@ typedef struct s_table
 // utils
 void    error_exit(const char *msg);
 
-// safe func for thread, mutex, cond
+// safe func for memory, thread, mutex, cond
+void    *safe_malloc(size_t bytes);
 void    safe_cond_handle(t_cond *cond, t_opcode op, t_mtx * mtx, long abstime);
 void    safe_mutex_handle(t_mtx *mtx, t_opcode op);
 void    safe_thread_handle(pthread_t *thread, void *(*foo)(void *),
                            void *data, t_opcode op);
 // parsing
-void parse_input(t_table *table, char **av);
+void    parse_input(t_table *table, char **av);
 
 // initialization
+void	data_init(t_table *table);
 
 // heap
-void    heap_init(t_heap *heap, int capacity);
-void    heap_push(t_heap *heap, t_coder *coder);
-t_coder *heap_pop(t_heap *heap);
-t_coder *heap_peek(t_heap *heap);
-void    heap_remove(t_heap *heap, t_coder *coder);
-void    heap_destroy(t_heap *heap);
+// void    heap_init(t_heap *heap, int capacity);
+// void    heap_push(t_heap *heap, t_coder *coder);
+// t_coder *heap_pop(t_heap *heap);
+// t_coder *heap_peek(t_heap *heap);
+// void    heap_remove(t_heap *heap, t_coder *coder);
+// void    heap_destroy(t_heap *heap);

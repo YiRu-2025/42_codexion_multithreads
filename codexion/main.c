@@ -6,14 +6,16 @@
 /*   By: yru <yru@student.42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/04 17:31:33 by yru               #+#    #+#             */
-/*   Updated: 2026/12/04 17:31:34 by yru              ###   ########.fr       */
+/*   Updated: 2026/12/05 14:04:19 by yru              ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
 /*
 * the main is a TL;DR of the program
-* ./codexion 5 20 10 3 3 6 2 edf
+* program    coder_nbr time_burnout time_compile time_debug time_refactor request_compile cooldown strategy
+* 0          1         2            3            4          5             6               7        8
+* ./a.out    5         700          100          100        300           6               100      edf
 */
 
 void main(int ac, char** av){
@@ -26,11 +28,11 @@ void main(int ac, char** av){
         // 2) create te actual thing
         data_init(&table);
 
-        // 3) start simulation
-        simulation_start(&table);
+        // // 3) start simulation
+        // simulation_start(&table);
 
-        // 4) no leaks -> coders all finished | 1 coder burnout
-        clean(&table);
+        // // 4) no leaks -> coders all finished | 1 coder burnout
+        // clean(&table);
     }
     else
         error_exit("wrong number of inputs");
