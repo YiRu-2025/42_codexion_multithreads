@@ -6,11 +6,16 @@
 /*   By: yru <yru@student.42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/04 17:33:26 by yru               #+#    #+#             */
-/*   Updated: 2026/12/04 17:40:20 by yru              ###   ########.fr       */
+/*   Updated: 2026/12/05 17:26:57 by yru              ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
+
+static t_time_us    ms_to_us(long ms)
+{
+    return ((t_time_us)ms * 1000);
+}
 
 static inline bool is_digit(char c){
     return (c >= '0' && c <= '9');
@@ -73,19 +78,12 @@ void parse_input(t_table *table, char **av)
     table->coder_nbr = ft_atol(av[1]);
     if (table->coder_nbr < 1)
         error_exit("coder should be at least 1.");
-    table->time_to_burnout = ft_atol(av[2]) * 1e3; // ms -> us
-    table->time_to_compile = ft_atol(av[3]) * 1e3;
-    table->time_to_debug = ft_atol(av[4]) * 1e3;
-    table->time_to_refactor = ft_atol(av[5]) * 1e3;
-
-    if (table->time_to_burnout < 6e4
-        || table->time_to_compile < 6e4
-        || table->time_to_debug < 6e4
-        || table->time_to_refactor < 6e4)
-        error_exit("Use timestamps major than 60 ms");
-
+    table->time_to_burnout = ms_to_us(ft_atol(av[2]));
+    table->time_to_compile = ms_to_us(ft_atol(av[3]));
+    table->time_to_debug = ms_to_us(ft_atol(av[4]));
+    table->time_to_refactor = ms_to_us(ft_atol(av[5]));
+    table->dongle_cooldown = ms_to_us(ft_atol(av[7]));
     table->nbr_compile_required = ft_atol(av[6]);
-    table->dongle_cooldown = ft_atol(av[7]) * 1e3;
 
     if (strcmp(av[8], "fifo") == 0)
         table->strategy = FIFO;

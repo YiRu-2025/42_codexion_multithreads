@@ -6,7 +6,7 @@
 /*   By: yru <yru@student.42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/04 17:41:01 by yru               #+#    #+#             */
-/*   Updated: 2026/12/05 17:00:49 by yru              ###   ########.fr       */
+/*   Updated: 2026/12/05 17:22:23 by yru              ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,9 +23,9 @@ static void	coder_init(t_table *table)
 		coder = table->coders + i;
 		coder->id = i + 1; // start from 1
 	
-		coder[i].left_dongle = &table->dongles[i];
-		coder[i].right_dongle = &table->dongles[(i + 1) % table->coder_nbr];
-        coder->full = false;
+		coder->left_dongle = &table->dongles[i];
+		coder->right_dongle = &table->dongles[(i + 1) % table->coder_nbr];
+		coder->full = false;
         coder->waiting = true;
         coder->compiling = false;
     
@@ -51,8 +51,11 @@ void	data_init(t_table *table)
 
 	safe_mutex_handle(&table->log_mutex, INIT);
 	safe_mutex_handle(&table->state_mutex, INIT);
-	safe_mutex_handle(&table->scheduler.mutex, INIT);
 
+	table->scheduler.nxt_rqst_seq = 0;
+	heap_init(&table->scheduler.hp, table->coder_nbr);
+	safe_mutex_handle(&table->scheduler.mutex, INIT);
+	
     safe_cond_handle(&table->start_cond, INIT, NULL, 0);
     safe_cond_handle(&table->ready_cond, INIT, NULL, 0);
     safe_cond_handle(&table->state_cond, INIT, NULL, 0);

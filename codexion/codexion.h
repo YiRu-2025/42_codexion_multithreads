@@ -6,12 +6,13 @@
 /*   By: yru <yru@student.42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 16:05:20 by yru               #+#    #+#             */
-/*   Updated: 2026/12/05 17:00:41 by yru              ###   ########.fr       */
+/*   Updated: 2026/12/05 17:57:18 by yru              ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #ifndef CODEXION_H
 # define CODEXION_H
+# include <assert.h> //tests
 # include <stdio.h> // printf
 # include <stdlib.h> // malloc, free
 # include <unistd.h> // write, usleep
@@ -25,6 +26,8 @@
 # include <errno.h>
 
 # define DEBUG_MODE 1
+
+typedef int64_t t_time_us;
 /*
 coder states
 */
@@ -118,7 +121,6 @@ typedef struct s_heap
     t_coder  **array;
     int      size;
     int      capacity;
-
 }   t_heap;
 
 typedef enum e_type
@@ -174,7 +176,9 @@ typedef struct s_table
 // *** PROTOTYES ***
 
 // utils
-void    error_exit(const char *msg);
+void         error_exit(const char *msg);
+t_time_us    get_time(void);
+void         sleeping(t_time_us duration);
 
 // safe func for memory, thread, mutex, cond
 void    *safe_malloc(size_t bytes);
@@ -189,11 +193,11 @@ void    parse_input(t_table *table, char **av);
 void	data_init(t_table *table);
 
 // heap
-// void    heap_init(t_heap *heap, int capacity);
-// void    heap_push(t_heap *heap, t_coder *coder);
-// t_coder *heap_pop(t_heap *heap);
+void    heap_init(t_heap *heap, long capacity);
+void    heap_push(t_heap *heap, t_coder *coder);
+t_coder *heap_pop(t_heap *heap);
 // t_coder *heap_peek(t_heap *heap);
 // void    heap_remove(t_heap *heap, t_coder *coder);
-// void    heap_destroy(t_heap *heap);
+void    heap_destroy(t_heap *heap);
 
 #endif
