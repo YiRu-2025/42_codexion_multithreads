@@ -6,7 +6,7 @@
 /*   By: yru <yru@student.42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 13:53:06 by yru               #+#    #+#             */
-/*   Updated: 2026/12/05 16:59:41 by yru              ###   ########.fr       */
+/*   Updated: 2026/12/06 17:00:13 by yru              ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -101,17 +101,13 @@ static void handle_cond_error(int status, t_opcode op)
 {
     if (status == 0)
         return ;
-    else if (status == ETIMEDOUT && op == TIMEWAIT)
-        error_exit("The condition variable was not signaled until the timeout specified by abstime.");
     else if (status == EBUSY && op == DESTROY)
         error_exit("Some threads are currently waiting on cond.");
     error_exit("unknown condition variable error");
 }
 
-void    safe_cond_handle(t_cond *cond, t_opcode op, t_mtx * mtx, long time_break)
+void    safe_cond_handle(t_cond *cond, t_opcode op, t_mtx * mtx)
 {
-    struct timespec abstime;
-
     if (op == INIT)
         handle_cond_error(pthread_cond_init(cond, NULL), op);
     else if (op == BROADCAST)
@@ -120,12 +116,29 @@ void    safe_cond_handle(t_cond *cond, t_opcode op, t_mtx * mtx, long time_break
         handle_cond_error(pthread_cond_signal(cond), op);
     else if (op == WAIT)
         handle_cond_error(pthread_cond_wait(cond, mtx), op);
-    else if (op == TIMEWAIT)
-    {
-        clock_gettime(CLOCK_REALTIME, &abstime);
-        abstime.tv_sec += time_break;
-        handle_cond_error(pthread_cond_timedwait(cond, mtx, &abstime), op);
-    }
     else
         error_exit("wrong operation code for condtion variable handle");
+}
+
+int cond_timedwait_us(t_cond *cond, t_mtx *mutex,
+        t_time_us deadline)
+{
+    struct timespec now_real;
+    struct timespec abstime;
+    t_time_us remaining;
+
+    remaining = deadline - get_time();
+    if (remaining <= 0)
+        return (ETIMEDOUT);
+    if (clock_gettime(CLOCK_REALTIME, &now_real) != 0)
+        error_exit("clock_gettime failed");
+    abstime.tv_sec = now_real.tv_sec + remaining / 1000000;
+    abstime.tv_nsec = now_real.tv_nsec
+        + (remaining % 1000000) * 1000;
+    if (abstime.tv_nsec >= 1000000000)
+    {
+        abstime.tv_sec++;
+        abstime.tv_nsec -= 1000000000;
+    }
+    return (pthread_cond_timedwait(cond, mutex, &abstime));
 }
