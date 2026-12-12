@@ -1,0 +1,50 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   coder_utils.c                                      :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: yru <yru@student.42.fr>                    +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/12/12 17:36:11 by yru               #+#    #+#             */
+/*   Updated: 2026/12/12 18:20:05 by yru              ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
+#include "codexion.h"
+
+static int  compiling(t_coder *c, long compile_time)
+{
+    if (!dongle_take(c, c->fst_dongle) || !dongle_take(c, c->scd_dongle))
+        return (0);
+    pthread_mutex_lock(&c->mtx);
+    c->last_comp_time = gettime_ms();
+    c->compile_cnt++;
+    pthread_mutex_unlock(&c->mtx);
+    dongle_release(c, c->fst_dongle);
+    dongle_release(c, c->scd_dongle);
+    return (1);
+}
+
+void    *coder_func(void *data)
+{
+    t_coder *c;
+    t_args  *arg;
+    
+    c = (t_coder *)data;
+    arg = &c->table->arg;
+    if (arg->n_coders == 1)
+    {
+        dongle_take(c, c->fst_dongle);
+        while (!sim_stopped(c->table))
+            usleep(200);
+        return (NULL);
+    }
+    while (!sim_stopped(c->table))
+    {
+        if (!compiling(c, arg->compile))
+            break;
+        phase(c, "is debugging", arg->debug);
+        phase(c, "is refactoring", arg->refactor);
+    }
+    return (NULL);
+}
