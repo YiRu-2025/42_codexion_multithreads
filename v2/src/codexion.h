@@ -6,7 +6,7 @@
 /*   By: yru <yru@student.42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/11 17:59:06 by yru               #+#    #+#             */
-/*   Updated: 2026/12/12 17:40:33 by yru              ###   ########.fr       */
+/*   Updated: 2026/12/13 18:19:37 by yru              ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -104,8 +104,12 @@ int simulation(t_table *table);
 void    *coder_func(void *data);
 
 // monitor func
-
+void	*monitor_func(void *data);
 // utils
 long    gettime_ms(void);
-
+void    print_phase(t_coder *c, char *msg, long sleeptime);
+void	smart_sleep(t_table *table, long ms);
+void    end_simulation(t_table *table, int id);
+int     sim_stopped(t_table *table);
+void    log_statue(t_coder *coder, char *msg);
 #endif

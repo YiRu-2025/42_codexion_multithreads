@@ -6,11 +6,20 @@
 /*   By: yru <yru@student.42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/12 16:30:05 by yru               #+#    #+#             */
-/*   Updated: 2026/12/12 18:29:10 by yru              ###   ########.fr       */
+/*   Updated: 2026/12/13 18:19:24 by yru              ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
+
+int sim_stopped(t_table *table)
+{
+    int stopped;
+    pthread_mutex_lock(&table->log_mtx);
+    stopped = table->stop;
+    pthread_mutex_unlock(&table->log_mtx);
+    return (stopped);
+}
 
 long    gettime_ms(void)
 {
@@ -25,20 +34,52 @@ void	smart_sleep(t_table *table, long ms)
 	long	end;
 
 	end = gettime_ms() + ms;
-	while (gettime_ms() < end && !simulation_stopped(table))
+	while (gettime_ms() < end && !sim_stopped(table))
 		usleep(500);
 }
 
-void    phase(t_coder *c, char *msg, long sleeptime)
+void    log_statue(t_coder *coder, char *msg)
 {
     t_table *table;
     long    time_stamp;
 
-    table = &c->table;
+    table = &coder->table;
     time_stamp = gettime_ms() - table->start_time;
     pthread_mutex_lock(&table->log_mtx);
 	if (!table->stop)
-		printf("%ld %d %s\n", time_stamp, c->id, msg);
+		printf("%ld %d %s\n", time_stamp, coder->id, msg);
 	pthread_mutex_unlock(&table->log_mtx);
-    smart_sleep(&table, sleeptime);
+}
+
+void    print_phase(t_coder *coder, char *msg, long sleeptime)
+{
+    log_statue(coder, msg);
+    smart_sleep(coder->table, sleeptime);
+}
+
+static void wake_all(t_table *table)
+{
+    int i;
+
+    i = 0;
+    while (i < table->arg.n_coders)
+    {
+        pthread_mutex_lock(&table->dongles[i].mtx);
+        pthread_cond_broadcast(&table->dongles[i].cond);    
+        pthread_mutex_lock(&table->dongles[i].mtx);
+        i++;
+    }
+}
+
+void    end_simulation(t_table *table, int id)
+{
+    long    time_stamp;
+    
+    pthread_mutex_lock(&table->log_mtx);
+    time_stamp = gettime_ms() - table->start_time;
+    if (!table->stop && id > 0)
+        printf("%ld %d burned out\n", time_stamp, id);
+    table->stop = 1;
+    pthread_mutex_unlock(&table->log_mtx);
+    wake_all(table);
 }

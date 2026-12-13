@@ -6,7 +6,7 @@
 /*   By: yru <yru@student.42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/12 17:36:11 by yru               #+#    #+#             */
-/*   Updated: 2026/12/12 18:20:05 by yru              ###   ########.fr       */
+/*   Updated: 2026/12/13 17:54:05 by yru              ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,6 +20,7 @@ static int  compiling(t_coder *c, long compile_time)
     c->last_comp_time = gettime_ms();
     c->compile_cnt++;
     pthread_mutex_unlock(&c->mtx);
+    print_phase(c, "is compiling", compile_time);
     dongle_release(c, c->fst_dongle);
     dongle_release(c, c->scd_dongle);
     return (1);
@@ -43,8 +44,8 @@ void    *coder_func(void *data)
     {
         if (!compiling(c, arg->compile))
             break;
-        phase(c, "is debugging", arg->debug);
-        phase(c, "is refactoring", arg->refactor);
+        print_phase(c, "is debugging", arg->debug);
+        print_phase(c, "is refactoring", arg->refactor);
     }
     return (NULL);
 }
