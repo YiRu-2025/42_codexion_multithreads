@@ -6,7 +6,7 @@
 /*   By: yru <yru@student.42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/12 12:37:41 by yru               #+#    #+#             */
-/*   Updated: 2026/12/12 13:52:01 by yru              ###   ########.fr       */
+/*   Updated: 2026/12/14 16:02:54 by yru              ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -40,6 +40,6 @@ int main(int ac, char **av)
     if (simulation(&table) != 0)
         return print_error(3);
     join_threads(&table);
-    destroy_all(&table);
+    clean_all(&table);
     return (0);
 }

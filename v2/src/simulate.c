@@ -6,7 +6,7 @@
 /*   By: yru <yru@student.42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/12 15:54:10 by yru               #+#    #+#             */
-/*   Updated: 2026/12/12 17:40:04 by yru              ###   ########.fr       */
+/*   Updated: 2026/12/14 15:58:51 by yru              ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -42,8 +42,6 @@ static int  monitor_thread(t_table *t)
 
 int simulation(t_table *table)
 {
-    int     i;
-    t_coder *coder;
     table->start_time = gettime_ms();
     if (coder_threads(table) != 0 || monitor_thread(table) != 0)
     {

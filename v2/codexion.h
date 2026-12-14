@@ -6,7 +6,7 @@
 /*   By: yru <yru@student.42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/11 17:59:06 by yru               #+#    #+#             */
-/*   Updated: 2026/12/13 18:19:37 by yru              ###   ########.fr       */
+/*   Updated: 2026/12/14 17:14:15 by yru              ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -36,7 +36,7 @@ typedef struct s_args
 	long	refactor;
 	int 	required;
 	long   	cooldown;
-	int		stategy;
+	int		strategy;
 }           t_args;
 
 typedef struct s_node
@@ -105,6 +105,18 @@ void    *coder_func(void *data);
 
 // monitor func
 void	*monitor_func(void *data);
+
+// dongle
+int     dongle_take(t_coder *coder, t_dongle *d);
+void    dongle_release(t_coder *c, t_dongle *d);
+void    dongle_destroy(t_dongle *d);
+
+// heap
+int     heap_push(t_heap *hp, t_node node);
+t_node  heap_pop(t_heap *hp);
+int     heap_init(t_heap *hp, int cap);
+void    heap_free(t_heap *hp);
+
 // utils
 long    gettime_ms(void);
 void    print_phase(t_coder *c, char *msg, long sleeptime);
@@ -112,4 +124,7 @@ void	smart_sleep(t_table *table, long ms);
 void    end_simulation(t_table *table, int id);
 int     sim_stopped(t_table *table);
 void    log_statue(t_coder *coder, char *msg);
+void    join_threads(t_table *table);
+void    clean_all(t_table *table);
+
 #endif

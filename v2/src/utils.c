@@ -6,7 +6,7 @@
 /*   By: yru <yru@student.42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/12 16:30:05 by yru               #+#    #+#             */
-/*   Updated: 2026/12/13 18:19:24 by yru              ###   ########.fr       */
+/*   Updated: 2026/12/14 17:15:31 by yru              ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -43,7 +43,7 @@ void    log_statue(t_coder *coder, char *msg)
     t_table *table;
     long    time_stamp;
 
-    table = &coder->table;
+    table = coder->table;
     time_stamp = gettime_ms() - table->start_time;
     pthread_mutex_lock(&table->log_mtx);
 	if (!table->stop)
@@ -82,4 +82,40 @@ void    end_simulation(t_table *table, int id)
     table->stop = 1;
     pthread_mutex_unlock(&table->log_mtx);
     wake_all(table);
+}
+
+void    join_threads(t_table *table)
+{
+    int i;
+
+    i = 0;
+    while (i < table->started)
+    {
+        pthread_join(table->coders[i].thread, NULL);
+        i++;
+    }
+    if (table->monitor_on)
+        pthread_join(table->monitor, NULL);
+}
+
+void    clean_all(t_table *table)
+{
+    int i;
+
+    i = 0;
+    while (i < table->dongle_ready)
+    {
+        dongle_destroy(&table->dongles[i]);
+        i++;
+    }
+    i = 0;
+    while (i < table->coder_ready)
+    {
+        pthread_mutex_destroy(&table->coders[i].mtx);
+        i++;
+    }
+    free(table->dongles);
+    free(table->coders);
+    pthread_mutex_destroy(&table->log_mtx);
+    
 }

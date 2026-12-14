@@ -6,7 +6,7 @@
 /*   By: yru <yru@student.42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/12 13:49:53 by yru               #+#    #+#             */
-/*   Updated: 2026/12/12 15:30:00 by yru              ###   ########.fr       */
+/*   Updated: 2026/12/14 17:14:46 by yru              ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -99,7 +99,7 @@ int initial(t_table *table)
         return (-1);
     if (init_dongles(table) != 0 || init_coders(table) != 0)
     {
-        destroy_all(table); // TODO
+        clean_all(table); // TODO
         return (-1);
     }
     return (0);
