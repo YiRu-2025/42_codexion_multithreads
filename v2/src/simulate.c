@@ -6,7 +6,7 @@
 /*   By: yru <yru@student.42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/12 15:54:10 by yru               #+#    #+#             */
-/*   Updated: 2026/12/14 15:58:51 by yru              ###   ########.fr       */
+/*   Updated: 2026/12/14 18:18:48 by yru              ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,6 +16,7 @@ static int  coder_threads(t_table *t)
 {
     int     i;
     t_coder *coder;
+
     i = 0;
     while (i < t->arg.n_coders)
     {

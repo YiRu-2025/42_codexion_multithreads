@@ -6,7 +6,7 @@
 /*   By: yru <yru@student.42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/12 16:30:05 by yru               #+#    #+#             */
-/*   Updated: 2026/12/14 17:15:31 by yru              ###   ########.fr       */
+/*   Updated: 2026/12/14 17:43:02 by yru              ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -66,7 +66,7 @@ static void wake_all(t_table *table)
     {
         pthread_mutex_lock(&table->dongles[i].mtx);
         pthread_cond_broadcast(&table->dongles[i].cond);    
-        pthread_mutex_lock(&table->dongles[i].mtx);
+        pthread_mutex_unlock(&table->dongles[i].mtx);
         i++;
     }
 }

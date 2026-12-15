@@ -6,7 +6,7 @@
 /*   By: yru <yru@student.42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/13 17:55:32 by yru               #+#    #+#             */
-/*   Updated: 2026/12/14 17:14:34 by yru              ###   ########.fr       */
+/*   Updated: 2026/12/14 18:14:51 by yru              ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,10 +19,12 @@ static t_node   make_node(t_coder *c, t_dongle *d)
     node.id = c->id;
     node.seq = d->seq;
     d->seq++;
+    pthread_mutex_lock(&c->mtx);
     if (c->table->arg.strategy == STRATEGY_EDF)
         node.key = c->last_comp_time + c->table->arg.burnout;
     else
         node.key = node.seq;
+    pthread_mutex_unlock(&c->mtx);
     return (node);
 }
 
@@ -37,7 +39,7 @@ static int dongle_wait(t_coder *c, t_dongle *d)
             if (gettime_ms() >= d->able_time)
                 return (1);
             ts.tv_sec = d->able_time / 1000;
-            ts.tv_nsec = d->able_time * 1000;
+            ts.tv_nsec = (d->able_time % 1000) * 1000000L;
             pthread_cond_timedwait(&d->cond, &d->mtx, &ts);
         }
         else
@@ -48,10 +50,16 @@ static int dongle_wait(t_coder *c, t_dongle *d)
 
 int dongle_take(t_coder *coder, t_dongle *d)
 {
-    int granted;
+    int     granted;
+    t_node  node;
 
     pthread_mutex_lock(&d->mtx);
-    heap_push(&d->queue, make_node(coder, d));
+    node = make_node(coder, d);
+    if (heap_push(&d->queue, node) != 0)
+    {
+        pthread_mutex_unlock(&d->mtx);
+        return (0);
+    }
     pthread_cond_broadcast(&d->cond);
     granted = dongle_wait(coder, d);
     if (granted)

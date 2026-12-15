@@ -6,7 +6,7 @@
 /*   By: yru <yru@student.42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/13 16:44:33 by yru               #+#    #+#             */
-/*   Updated: 2026/12/14 17:15:13 by yru              ###   ########.fr       */
+/*   Updated: 2026/12/14 18:18:25 by yru              ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,7 +21,7 @@ static int	check_coder(t_table *table, t_coder *c, int *all_done)
 	last = c->last_comp_time;
 	count = c->compile_cnt;
 	pthread_mutex_unlock(&c->mtx);
-	if (gettime_ms() - last > table->arg.burnout)
+	if (gettime_ms() - last >= table->arg.burnout)
 	{
 		end_simulation(table, c->id);
 		return (1);

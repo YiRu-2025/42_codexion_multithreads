@@ -6,7 +6,7 @@
 /*   By: yru <yru@student.42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/12 12:37:41 by yru               #+#    #+#             */
-/*   Updated: 2026/12/14 16:02:54 by yru              ###   ########.fr       */
+/*   Updated: 2026/12/14 18:09:58 by yru              ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,8 +23,6 @@ static int  print_error(int error_type)
     }
     else if (error_type == 2)
         fprintf(stderr, "Error: initialization failed\n");
-	else
-        fprintf(stderr, "Error: could not start threads\n");
     return (1);
 }
 
@@ -38,7 +36,7 @@ int main(int ac, char **av)
     if (initial(&table) != 0)
         return print_error(2);
     if (simulation(&table) != 0)
-        return print_error(3);
+        fprintf(stderr, "Error: could not start threads\n");
     join_threads(&table);
     clean_all(&table);
     return (0);

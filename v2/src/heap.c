@@ -6,7 +6,7 @@
 /*   By: yru <yru@student.42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/14 13:50:50 by yru               #+#    #+#             */
-/*   Updated: 2026/12/14 15:53:34 by yru              ###   ########.fr       */
+/*   Updated: 2026/12/14 18:06:02 by yru              ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -52,7 +52,7 @@ static void sift_up(t_heap *hp, int i)
     while (i > 0)
     {
         parent = (i - 1) / 2;
-        if (priority(&hp->data[i], &hp->data[parent]))
+        if (!priority(&hp->data[i], &hp->data[parent]))
             break;
         swap_nodes(&hp->data[i], &hp->data[parent]);
         i = parent;
